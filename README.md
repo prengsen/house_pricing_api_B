@@ -2,7 +2,7 @@
 
 API para generar predicciones en línea del precio de venta (`SalePrice`) de casas, a partir del modelo ganador entrenado en el proyecto de investigación [`house_pricing`](https://github.com/prengsen/house-pricing-pd-2026-b) (dataset de Kaggle *House Prices - Advanced Regression Techniques*).
 
-> **Estado:** disponibles `POST /predict_one_row` (predicción individual) y `POST /saludar` (ejemplo). Pendientes: `GET /health` y `POST /predict` (lote).
+> **Estado:** disponibles `POST /predict_one_row` (una casa), `POST /predict_multiple_rows` (lote) y `POST /saludar` (ejemplo). Pendiente: `GET /health`.
 
 ## Estructura
 
@@ -16,7 +16,7 @@ house_pricing_api_B/
 │   ├── api/
 │   │   └── routes/
 │   │       ├── health.py       # GET  /health  → estado del servicio (pendiente)
-│   │       ├── predict.py      # POST /predict_one_row → predicción de una casa
+│   │       ├── predict.py      # POST /predict_one_row y /predict_multiple_rows
 │   │       └── saludar.py      # POST /saludar → ruta de ejemplo
 │   ├── schemas/
 │   │   ├── prediction.py       # Esquemas Pydantic de la predicción
@@ -73,8 +73,8 @@ uvicorn app.main:app --reload
 |---|---|---|
 | `POST` | `/predict_one_row` | Predice el `SalePrice` de una casa |
 | `POST` | `/saludar` | Ejemplo: devuelve un saludo con estampa de tiempo |
+| `POST` | `/predict_multiple_rows` | Predice el `SalePrice` de un lote de 1 a 1,000 casas |
 | `GET` | `/health` | *Pendiente.* Estado del servicio y si el modelo está cargado |
-| `POST` | `/predict` | *Pendiente.* Predicción por lote |
 
 ### `POST /predict_one_row`
 
@@ -117,6 +117,33 @@ Respuesta (`200`):
 - `timestamp`: fecha y hora local en que se solicitó la predicción.
 - Errores: `422` si falta una columna obligatoria o una columna numérica trae texto; `500` si el modelo genera un valor no numérico o infinito.
 - Se registran como advertencias en el log (sin rechazar la solicitud): columnas desconocidas, valores faltantes que se imputan, categorías no vistas en entrenamiento y predicciones fuera del rango de `train.csv` (\$34,900 – \$755,000).
+
+### `POST /predict_multiple_rows`
+
+Recibe un **arreglo JSON** (sin llave contenedora) de **1 a 1,000 casas**, cada una con el mismo formato que en `/predict_one_row`:
+
+```json
+[
+  {"Id": 1461, "GrLivArea": 896, "OverallQual": 5, "...": "..."},
+  {"Id": 1462, "GrLivArea": 1329, "OverallQual": 6, "...": "..."}
+]
+```
+
+Devuelve una lista con **un resultado por casa, en el mismo orden de la entrada** (la posición indica a qué casa corresponde):
+
+```json
+[
+  {"uuid": "915eb7ac-…", "SalePrice": 122554.27, "timestamp": "2026-12-03 18:51:49", "error": null},
+  {"uuid": "e2d48442-…", "SalePrice": null, "timestamp": "2026-12-03 18:51:49", "error": "GrLivArea: Field required"}
+]
+```
+
+- `uuid`: identificador único de cada fila; aparece en `logs/api.log`.
+- `timestamp`: fecha y hora local de la solicitud (la misma para todo el lote).
+- `error`: `null` si la casa se predijo; si no, el motivo (columna obligatoria faltante, texto en una numérica, elemento que no es un objeto, valor no válido del modelo) y `SalePrice` es `null`.
+- **Las casas inválidas no detienen el lote:** las válidas se predicen igual y la respuesta es `200`.
+- `422` para el lote completo si no es un arreglo, está vacío o tiene más de 1,000 casas.
+- El log registra un uuid por lote, el resultado de cada fila y un resumen (casas, predichas, con error).
 
 ### `POST /saludar`
 
