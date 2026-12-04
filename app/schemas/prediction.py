@@ -212,3 +212,28 @@ class PrediccionRespuesta(BaseModel):
     )
     SalePrice: float = Field(..., examples=[208123.45])
     timestamp: str = Field(..., examples=["2026-11-26 20:10:00"])
+
+
+class PrediccionFilaRespuesta(BaseModel):
+    """Resultado de una casa dentro de una predicción por lote.
+
+    Las filas se devuelven en el mismo orden en que se recibieron. Si
+    la casa no es válida, ``SalePrice`` es ``null`` y ``error`` explica
+    el motivo; las demás casas del lote se predicen igual.
+
+    Attributes:
+        uuid: Identificador único de la fila (también en el log).
+        SalePrice: Precio de venta predicho, en dólares, o ``None`` si
+            la fila tiene error.
+        timestamp: Fecha y hora local en que se solicitó la predicción
+            (``YYYY-MM-DD HH:MM:SS``); es la misma para todo el lote.
+        error: Descripción del error de la fila, o ``None`` si se
+            predijo correctamente.
+    """
+
+    uuid: str = Field(
+        ..., examples=["3f2b8c1e-6d4a-4f7e-9b0a-1c2d3e4f5a6b"]
+    )
+    SalePrice: float | None = Field(..., examples=[208123.45])
+    timestamp: str = Field(..., examples=["2026-12-03 18:00:00"])
+    error: str | None = Field(None, examples=[None])

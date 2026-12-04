@@ -19,6 +19,9 @@ API_VERSION = "0.1.0"
 # Formato de las estampas de tiempo de las respuestas
 FORMATO_FECHA_HORA = "%Y-%m-%d %H:%M:%S"
 
+# Número máximo de casas por solicitud en /predict_multiple_rows
+MAX_FILAS_LOTE = 1_000
+
 # Features seleccionadas en el proyecto house_pricing
 # (MODEL_FEATURES de ../house_pricing/pipeline_config.yaml).
 MODEL_FEATURES = [
