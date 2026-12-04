@@ -1,0 +1,4 @@
+# Dependencias del API (se agregan al implementarlo).
+# El entorno base es env_house_pricing (ver README.md).
+fastapi==0.162.0
+uvicorn==0.54.0

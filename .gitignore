@@ -1,0 +1,23 @@
+# Artefactos del modelo: se copian desde el repositorio house_pricing
+/models/*
+!/models/.gitkeep
+
+# Logs del API
+/logs/*
+!/logs/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Entornos y variables locales
+.env
+.venv/
+venv/
+
+# Sistema operativo / editores
+.DS_Store
+.vscode/
+.idea/
